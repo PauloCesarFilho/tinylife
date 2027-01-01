@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TinyLife — Pequena Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #FFF5F7;
+      --card: #FFFFFF;
+      --pink: #F4A7B9;
+      --pink-dark: #E27D95;
+      --cream: #FFFDF8;
+      --brown: #6E4F46;
+      --brown-soft: #9B7E74;
+      --mint: #B8E0D2;
+      --mint-dark: #5B9E8A;
+      --border: #F5DCE2;
+      --shadow: 0 6px 18px rgba(226, 125, 149, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg);
+      color: var(--brown);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--pink-dark);
+    }
+
+    .sync-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFF0F3;
+      color: var(--pink-dark);
+      border: 1px solid var(--border);
+    }
+
+    .sync-badge.online {
+      background: #E8F7F2;
+      color: var(--mint-dark);
+      border-color: var(--mint);
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .mascot-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--cream);
+      border: 2px dashed var(--pink);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .mascot-emoji {
+      font-size: 2.1rem;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+    .mascot-happy { animation: bounce 1.8s infinite; }
+    .mascot-alert { animation: shake 0.6s infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+
+    .mascot-text { font-size: 0.88rem; line-height: 1.35; font-weight: 600; }
+
+    h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: var(--brown);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--pink-dark);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input[type="text"], input[type="number"], select {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      color: var(--brown);
+      background: #FFF9FA;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--pink-dark); }
+
+    .price-input { width: 92px; text-align: right; }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      background: var(--pink-dark);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(226, 125, 149, 0.25);
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-soft {
+      background: #FFF0F3;
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink);
+      box-shadow: none;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: #D49AA7;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .subtab {
+      font-family: 'Fredoka', sans-serif;
+      padding: 9px 6px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--brown-soft);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--pink);
+      border-color: var(--pink-dark);
+      color: #fff;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .form-row input[type="text"] { flex: 1; min-width: 120px; }
+
+    .floating-total {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 528px;
+      background: var(--pink-dark);
+      color: #fff;
+      border-radius: 999px;
+      padding: 12px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      box-shadow: 0 8px 20px rgba(226, 125, 149, 0.35);
+      z-index: 25;
+    }
+    .floating-total.show { display: flex; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: #fff;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brown-soft);
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--pink-dark); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🌸 TinyLife</div>
+  <div id="syncBadge" class="sync-badge">Conectando...</div>
+</header>
+
+<main>
+  <!-- Mascote dinâmico -->
+  <div class="mascot-card">
+    <div id="mascotEmoji" class="mascot-emoji mascot-happy">🐱</div>
+    <div id="mascotText" class="mascot-text">Oi! Tudo prontinho na sua Pequena Vida.</div>
+  </div>
+
+  <!-- TELA 1: Gastos Fixos -->
+  <section id="screen-fixos" class="screen active">
+    <div class="card">
+      <div class="summary-row">
+        <span>Total Previsto</span>
+        <span id="fixosPrevisto">R$ 0,00</span>
+      </div>
+      <div class="summary-row" style="color: var(--mint-dark);">
+        <span>Total Pago</span>
+        <span id="fixosPago">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gastos Fixos</h2>
+      <div id="fixosList"></div>
+      <div class="form-row">
+        <input id="newFixoNome" type="text" placeholder="Novo gasto fixo" />
+        <input id="newFixoValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+      </div>
+      <button class="btn" style="margin-top:8px;" onclick="addFixo()">+ Novo Gasto Fixo</button>
+    </div>
+  </section>
+
+  <!-- TELAS 2, 3 e 4: Variáveis -->
+  <section id="screen-variaveis" class="screen">
+    <div class="subtabs">
+      <button class="subtab active" data-cat="comida" onclick="setVarCat('comida')">Comida</button>
+      <button class="subtab" data-cat="saude" onclick="setVarCat('saude')">Saúde</button>
+      <button class="subtab" data-cat="extras" onclick="setVarCat('extras')">Extras</button>
+    </div>
+
+    <div class="card">
+      <div class="summary-row">
+        <span id="varCatTitle">Comida</span>
+        <span id="varCatTotal">R$ 0,00</span>
+      </div>
+      <div id="varList"></div>
+      <div class="form-row">
+        <input id="newVarDesc" type="text" placeholder="Descrição do gasto" />
+        <input id="newVarValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+      </div>
+      <button class="btn" style="margin-top:8px;" onclick="addVar()">+ Inserir Gasto</button>
+    </div>
+  </section>
+
+  <!-- TELA 5: Gráfico Mensal -->
+  <section id="screen-grafico" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Resumo Mensal</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="subtab active" id="btnBar" style="padding:5px 10px;" onclick="setChartType('bar')">Barras</button>
+          <button class="subtab" id="btnPie" style="padding:5px 10px;" onclick="setChartType('doughnut')">Pizza</button>
+        </div>
+      </div>
+      <div style="position:relative; height:240px;">
+        <canvas id="gastosChart"></canvas>
+      </div>
+      <div id="chartLegend" style="margin-top:12px; font-size:0.9rem;"></div>
+    </div>
+  </section>
+
+  <!-- TELA 6: Lista de Compras (Mercado) -->
+  <section id="screen-mercado" class="screen">
+    <div class="card" style="padding-bottom:8px;">
+      <h2>Lista de Compras (Mercado)</h2>
+      <div id="mercadoList"></div>
+      <div class="form-row" style="margin-bottom:10px;">
+        <input id="newMercadoItem" type="text" placeholder="Adicionar outro item..." />
+        <button class="btn" style="width:auto;" onclick="addMercado()">+ Add</button>
+      </div>
+      <button class="btn btn-soft" onclick="resetMercadoChecks()">Desmarcar tudo</button>
+    </div>
+  </section>
+
+  <!-- TELA 8: Lista de Desejos -->
+  <section id="screen-desejos" class="screen">
+    <div class="card">
+      <h2>Wishlist (Desejos)</h2>
+      <div id="desejosList"></div>
+      <div class="form-row">
+        <input id="newDesejoNome" type="text" placeholder="O que você deseja?" />
+        <input id="newDesejoValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+      </div>
+      <div class="form-row">
+        <select id="newDesejoPrio" style="flex:1;">
+          <option value="Baixa">Prioridade Baixa</option>
+          <option value="Média" selected>Prioridade Média</option>
+          <option value="Alta">Prioridade Alta</option>
+        </select>
+        <button class="btn" style="width:auto;" onclick="addDesejo()">+ Novo Desejo</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Botão Flutuante do Mercado -->
+<div id="floatingMercado" class="floating-total">
+  <span>🛒 Total no Carrinho</span>
+  <span id="mercadoTotal">R$ 0,00</span>
+</div>
+
+<!-- Navegação inferior -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="fixos" onclick="goScreen('fixos')"><span class="ico">🏠</span>Fixos</button>
+  <button class="nav-btn" data-screen="variaveis" onclick="goScreen('variaveis')"><span class="ico">💸</span>Variáveis</button>
+  <button class="nav-btn" data-screen="grafico" onclick="goScreen('grafico')"><span class="ico">📊</span>Gráfico</button>
+  <button class="nav-btn" data-screen="mercado" onclick="goScreen('mercado')"><span class="ico">🛒</span>Mercado</button>
+  <button class="nav-btn" data-screen="desejos" onclick="goScreen('desejos')"><span class="ico">💖</span>Desejos</button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7XClMtHN6egk4S09XkWBJgJ_XzClzHfs",
+    authDomain: "tinylife-8b1e2.firebaseapp.com",
+    projectId: "tinylife-8b1e2",
+    storageBucket: "tinylife-8b1e2.firebasestorage.app",
+    messagingSenderId: "443855650929",
+    appId: "1:443855650929:web:962d87d416ea9ca3765bd0"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const stateRef = doc(db, "tinylife", "dados");
+
+  const defaultState = {
+    fixos: [
+      { id: 1, nome: "Casa", valor: 1350, pago: false },
+      { id: 2, nome: "Luz", valor: 200, pago: false },
+      { id: 3, nome: "Água", valor: 75, pago: false },
+      { id: 4, nome: "Internet", valor: 100, pago: false },
+      { id: 5, nome: "Celular", valor: 50, pago: false },
+      { id: 6, nome: "Gasolina", valor: 250, pago: false },
+      { id: 7, nome: "Spotify", valor: 22, pago: false },
+      { id: 8, nome: "Mercado Livre", valor: 20, pago: false },
+      { id: 9, nome: "Leiturinha", valor: 27, pago: false },
+      { id: 10, nome: "Google", valor: 10, pago: false }
+    ],
+    variaveis: {
+      comida: [],
+      saude: [],
+      extras: []
+    },
+    mercado: [
+      { id: 1, nome: "Café", valor: 0, ok: false },
+      { id: 2, nome: "Sabão", valor: 0, ok: false },
+      { id: 3, nome: "Sal", valor: 0, ok: false },
+      { id: 4, nome: "Arroz", valor: 0, ok: false },
+      { id: 5, nome: "Feijão", valor: 0, ok: false },
+      { id: 6, nome: "Leite", valor: 0, ok: false },
+      { id: 7, nome: "Óleo", valor: 0, ok: false },
+      { id: 8, nome: "Açúcar", valor: 0, ok: false },
+      { id: 9, nome: "Detergente", valor: 0, ok: false },
+      { id: 10, nome: "Papel higiênico", valor: 0, ok: false }
+    ],
+    desejos: [
+      { id: 1, nome: "Plantinha nova", valor: 55, prio: "Média", comprado: false }
+    ]
+  };
+
+  let state = structuredClone(defaultState);
+  let activeScreen = 'fixos';
+  let activeVarCat = 'comida';
+  let chartType = 'bar';
+  let chartInstance = null;
+
+  const badge = document.getElementById('syncBadge');
+
+  onSnapshot(stateRef, (snap) => {
+    if (snap.exists()) {
+      state = snap.data();
+    } else {
+      setDoc(stateRef, defaultState);
+    }
+    badge.textContent = "Nuvem OK";
+    badge.classList.add('online');
+    renderAll();
+  }, (err) => {
+    console.error("Erro Firestore:", err);
+    badge.textContent = "Offline";
+    badge.classList.remove('online');
+  });
+
+  async function saveState() {
+    renderAll();
+    try {
+      await setDoc(stateRef, state);
+      badge.textContent = "Salvo ✓";
+      badge.classList.add('online');
+    } catch (e) {
+      console.error(e);
+      badge.textContent = "Erro ao salvar";
+      badge.classList.remove('online');
+    }
+  }
+
+  const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  window.goScreen = (screen) => {
+    activeScreen = screen;
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(`screen-${screen}`).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === screen));
+    document.getElementById('floatingMercado').classList.toggle('show', screen === 'mercado');
+    if (screen === 'grafico') renderChart();
+    updateMascot();
+  };
+
+  window.setVarCat = (cat) => {
+    activeVarCat = cat;
+    document.querySelectorAll('#screen-variaveis .subtab').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    renderVariaveis();
+  };
+
+  window.setChartType = (type) => {
+    chartType = type;
+    document.getElementById('btnBar').classList.toggle('active', type === 'bar');
+    document.getElementById('btnPie').classList.toggle('active', type === 'doughnut');
+    renderChart();
+  };
+
+  window.addFixo = () => {
+    const nome = document.getElementById('newFixoNome').value.trim();
+    const valor = parseFloat(document.getElementById('newFixoValor').value) || 0;
+    if (!nome) return;
+    state.fixos.push({ id: Date.now(), nome, valor, pago: false });
+    document.getElementById('newFixoNome').value = '';
+    document.getElementById('newFixoValor').value = '';
+    saveState();
+  };
+
+  window.toggleFixo = (id) => {
+    const item = state.fixos.find(i => i.id === id);
+    if (item) { item.pago = !item.pago; saveState(); }
+  };
+
+  window.editFixoVal = (id, val) => {
+    const item = state.fixos.find(i => i.id === id);
+    if (item) { item.valor = parseFloat(val) || 0; saveState(); }
+  };
+
+  window.delFixo = (id) => {
+    state.fixos = state.fixos.filter(i => i.id !== id);
+    saveState();
+  };
+
+  window.addVar = () => {
+    const desc = document.getElementById('newVarDesc').value.trim();
+    const valor = parseFloat(document.getElementById('newVarValor').value) || 0;
+    if (!desc || !valor) return;
+    state.variaveis[activeVarCat].unshift({ id: Date.now(), desc, valor, data: new Date().toLocaleDateString('pt-BR') });
+    document.getElementById('newVarDesc').value = '';
+    document.getElementById('newVarValor').value = '';
+    saveState();
+  };
+
+  window.delVar = (id) => {
+    state.variaveis[activeVarCat] = state.variaveis[activeVarCat].filter(i => i.id !== id);
+    saveState();
+  };
+
+  window.addMercado = () => {
+    const nome = document.getElementById('newMercadoItem').value.trim();
+    if (!nome) return;
+    state.mercado.push({ id: Date.now(), nome, valor: 0, ok: false });
+    document.getElementById('newMercadoItem').value = '';
+    saveState();
+  };
+
+  window.toggleMercado = (id) => {
+    const item = state.mercado.find(i => i.id === id);
+    if (item) { item.ok = !item.ok; saveState(); }
+  };
+
+  window.editMercadoVal = (id, val) => {
+    const item = state.mercado.find(i => i.id === id);
+    if (item) { item.valor = parseFloat(val) || 0; saveState(); }
+  };
+
+  window.resetMercadoChecks = () => {
+    state.mercado.forEach(i => { i.ok = false; i.valor = 0; });
+    saveState();
+  };
+
+  window.delMercado = (id) => {
+    state.mercado = state.mercado.filter(i => i.id !== id);
+    saveState();
+  };
+
+  window.addDesejo = () => {
+    const nome = document.getElementById('newDesejoNome').value.trim();
+    const valor = parseFloat(document.getElementById('newDesejoValor').value) || 0;
+    const prio = document.getElementById('newDesejoPrio').value;
+    if (!nome) return;
+    state.desejos.push({ id: Date.now(), nome, valor, prio, comprado: false });
+    document.getElementById('newDesejoNome').value = '';
+    document.getElementById('newDesejoValor').value = '';
+    saveState();
+  };
+
+  window.toggleDesejo = (id) => {
+    const item = state.desejos.find(i => i.id === id);
+    if (item) { item.comprado = !item.comprado; saveState(); }
+  };
+
+  window.delDesejo = (id) => {
+    state.desejos = state.desejos.filter(i => i.id !== id);
+    saveState();
+  };
+
+  function renderFixos() {
+    const list = document.getElementById('fixosList');
+    let prev = 0, pago = 0;
+    list.innerHTML = state.fixos.map(i => {
+      prev += Number(i.valor) || 0;
+      if (i.pago) pago += Number(i.valor) || 0;
+      return `
+        <div class="list-item">
+          <div class="item-left">
+            <input type="checkbox" ${i.pago ? 'checked' : ''} onchange="toggleFixo(${i.id})" />
+            <span style="${i.pago ? 'text-decoration:line-through;opacity:0.6;' : ''}">${i.nome}</span>
+          </div>
+          <input type="number" step="0.01" class="price-input" value="${i.valor}" onchange="editFixoVal(${i.id}, this.value)" />
+          <button class="btn-del" onclick="delFixo(${i.id})">×</button>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('fixosPrevisto').textContent = fmt(prev);
+    document.getElementById('fixosPago').textContent = fmt(pago);
+  }
+
+  function renderVariaveis() {
+    const titles = { comida: 'Comida', saude: 'Saúde', extras: 'Extras' };
+    document.getElementById('varCatTitle').textContent = titles[activeVarCat];
+    const items = state.variaveis[activeVarCat] || [];
+    const total = items.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    document.getElementById('varCatTotal').textContent = fmt(total);
+    document.getElementById('varList').innerHTML = items.length ? items.map(i => `
+      <div class="list-item">
+        <div class="item-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
+          <span>${i.desc}</span>
+          <small style="color:var(--brown-soft); font-size:0.75rem;">${i.data}</small>
+        </div>
+        <strong>${fmt(i.valor)}</strong>
+        <button class="btn-del" onclick="delVar(${i.id})">×</button>
+      </div>
+    `).join('') : '<p style="color:var(--brown-soft); font-size:0.9rem; padding:10px 0;">Nenhum gasto lançado ainda.</p>';
+  }
+
+  function renderMercado() {
+    let total = 0;
+    document.getElementById('mercadoList').innerHTML = state.mercado.map(i => {
+      if (i.ok || Number(i.valor) > 0) total += Number(i.valor) || 0;
+      return `
+        <div class="list-item">
+          <div class="item-left">
+            <input type="checkbox" ${i.ok ? 'checked' : ''} onchange="toggleMercado(${i.id})" />
+            <span style="${i.ok ? 'text-decoration:line-through;opacity:0.65;' : ''}">${i.nome}</span>
+          </div>
+          <input type="number" step="0.01" class="price-input" placeholder="R$" value="${i.valor || ''}" oninput="editMercadoVal(${i.id}, this.value)" />
+          <button class="btn-del" onclick="delMercado(${i.id})">×</button>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('mercadoTotal').textContent = fmt(total);
+  }
+
+  function renderDesejos() {
+    document.getElementById('desejosList').innerHTML = state.desejos.map(i => `
+      <div class="list-item">
+        <div class="item-left">
+          <input type="checkbox" ${i.comprado ? 'checked' : ''} onchange="toggleDesejo(${i.id})" />
+          <div>
+            <div style="${i.comprado ? 'text-decoration:line-through;opacity:0.6;' : ''}">${i.nome}</div>
+            <small style="color:var(--pink-dark); font-size:0.75rem;">${i.prio} • ${fmt(i.valor)}</small>
+          </div>
+        </div>
+        <button class="btn-del" onclick="delDesejo(${i.id})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function renderChart() {
+    const tFixos = state.fixos.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const tComida = (state.variaveis.comida || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const tSaude = (state.variaveis.saude || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const tExtras = (state.variaveis.extras || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+
+    const ctx = document.getElementById('gastosChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+      type: chartType,
+      data: {
+        labels: ['Fixos', 'Comida', 'Saúde', 'Extras'],
+        datasets: [{
+          data: [tFixos, tComida, tSaude, tExtras],
+          backgroundColor: ['#F4A7B9', '#B8E0D2', '#F8D49D', '#C5B4E3'],
+          borderWidth: 2,
+          borderColor: '#FFFFFF'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: chartType === 'doughnut' } }
+      }
+    });
+
+    const total = tFixos + tComida + tSaude + tExtras;
+    document.getElementById('chartLegend').innerHTML = `
+      <div class="summary-row"><span>Fixos</span><span>${fmt(tFixos)}</span></div>
+      <div class="summary-row"><span>Comida</span><span>${fmt(tComida)}</span></div>
+      <div class="summary-row"><span>Saúde</span><span>${fmt(tSaude)}</span></div>
+      <div class="summary-row"><span>Extras</span><span>${fmt(tExtras)}</span></div>
+      <div class="summary-row" style="border-top:1px dashed var(--border); padding-top:6px; margin-top:6px; color:var(--pink-dark);"><span>Total Geral</span><span>${fmt(total)}</span></div>
+    `;
+  }
+
+  function updateMascot() {
+    const emoji = document.getElementById('mascotEmoji');
+    const text = document.getElementById('mascotText');
+    const mercadoSum = state.mercado.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const totalMes = state.fixos.reduce((s, i) => s + (Number(i.valor) || 0), 0)
+      + Object.values(state.variaveis).flat().reduce((s, i) => s + (Number(i.valor) || 0), 0);
+
+    emoji.className = 'mascot-emoji';
+    if (activeScreen === 'mercado' && mercadoSum > 300) {
+      emoji.textContent = '🙀';
+      emoji.classList.add('mascot-alert');
+      text.textContent = `O carrinho já passou de R$ 300 (${fmt(mercadoSum)})! Segura aí!`;
+    } else if (totalMes > 3500) {
+      emoji.textContent = '😿';
+      emoji.classList.add('mascot-alert');
+      text.textContent = `Gastos do mês em ${fmt(totalMes)}... cuidado com os extras!`;
+    } else {
+      emoji.textContent = '🐱';
+      emoji.classList.add('mascot-happy');
+      text.textContent = 'Tudo sob controle na sua Pequena Vida!';
+    }
+  }
+
+  function renderAll() {
+    renderFixos();
+    renderVariaveis();
+    renderMercado();
+    renderDesejos();
+    if (activeScreen === 'grafico') renderChart();
+    updateMascot();
+  }
+</script>
+</body>
+</html>

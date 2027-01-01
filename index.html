@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TinyLife — Pequena Vida</title>
+  <!-- Favicon Pixel Art (Casinha + Moeda em SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23FFF5F7'/%3E%3Crect x='7' y='1' width='2' height='1' fill='%23E27D95'/%3E%3Crect x='5' y='2' width='6' height='1' fill='%23E27D95'/%3E%3Crect x='3' y='3' width='10' height='1' fill='%23E27D95'/%3E%3Crect x='2' y='4' width='12' height='1' fill='%23F4A7B9'/%3E%3Crect x='3' y='5' width='10' height='8' fill='%23FFFDF8'/%3E%3Crect x='3' y='5' width='1' height='8' fill='%236E4F46'/%3E%3Crect x='12' y='5' width='1' height='8' fill='%236E4F46'/%3E%3Crect x='3' y='13' width='10' height='1' fill='%236E4F46'/%3E%3Crect x='6' y='8' width='4' height='4' fill='%23F7D08A'/%3E%3Crect x='7' y='9' width='2' height='2' fill='%236E4F46'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -18,7 +20,7 @@
       --brown: #6E4F46;
       --brown-soft: #9B7E74;
       --mint: #B8E0D2;
-      --mint-dark: #5B9E8A;
+      --mint-dark: #4F8E7B;
       --border: #F5DCE2;
       --shadow: 0 6px 18px rgba(226, 125, 149, 0.14);
     }
@@ -29,41 +31,46 @@
       font-family: 'Quicksand', sans-serif;
       background: var(--bg);
       color: var(--brown);
-      padding-bottom: 92px;
+      padding-bottom: 145px;
       min-height: 100vh;
     }
 
+    .pixel-font { font-family: 'Silkscreen', monospace; }
+    .pixel-svg { image-rendering: pixelated; image-rendering: crisp-edges; }
+
     header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 2px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 600;
+      font-family: 'Silkscreen', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
       color: var(--pink-dark);
     }
 
     .sync-badge {
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: #FFF0F3;
       color: var(--pink-dark);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
+      white-space: nowrap;
     }
 
     .sync-badge.online {
@@ -75,7 +82,7 @@
     main {
       max-width: 560px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px;
     }
 
     .screen { display: none; animation: fadeIn 0.2s ease; }
@@ -86,7 +93,7 @@
       background: var(--card);
       border: 2px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
@@ -94,29 +101,62 @@
     .mascot-card {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       background: var(--cream);
-      border: 2px dashed var(--pink);
+      border: 2px solid var(--pink);
       border-radius: 20px;
       padding: 12px 14px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
-    .mascot-emoji {
-      font-size: 2.1rem;
-      display: inline-block;
-      transition: transform 0.3s ease;
+    .mascot-box {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFF2F5;
+      border: 2px solid var(--border);
+      border-radius: 16px;
     }
-    .mascot-happy { animation: bounce 1.8s infinite; }
-    .mascot-alert { animation: shake 0.6s infinite; }
-    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
 
-    .mascot-text { font-size: 0.88rem; line-height: 1.35; font-weight: 600; }
+    .mascot-happy { animation: catBounce 2s infinite ease-in-out; }
+    .mascot-alert { animation: catShake 0.55s infinite ease-in-out; }
+    @keyframes catBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    @keyframes catShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
+
+    .mascot-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .mascot-text { font-size: 0.9rem; line-height: 1.35; font-weight: 700; }
+
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--cream);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .period-bar select {
+      flex: 1;
+      font-weight: 700;
+      background: #fff;
+    }
 
     h2 {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       margin-bottom: 10px;
       color: var(--brown);
     }
@@ -124,7 +164,7 @@
     .summary-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
@@ -133,7 +173,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 0;
       border-bottom: 1px dashed var(--border);
     }
@@ -157,18 +197,29 @@
 
     input[type="text"], input[type="number"], select {
       font-family: 'Quicksand', sans-serif;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--brown);
       background: #FFF9FA;
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
+      padding: 9px 10px;
+      font-size: 0.95rem;
       outline: none;
     }
     input:focus, select:focus { border-color: var(--pink-dark); }
 
-    .price-input { width: 92px; text-align: right; }
+    /* Remove setas de number em todos os navegadores */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .price-input { width: 108px; text-align: right; }
 
     .btn {
       font-family: 'Fredoka', sans-serif;
@@ -177,13 +228,18 @@
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 0.95rem;
       cursor: pointer;
       width: 100%;
       box-shadow: 0 4px 10px rgba(226, 125, 149, 0.25);
     }
     .btn:active { transform: scale(0.98); }
+
+    .btn-mint {
+      background: var(--mint-dark);
+      box-shadow: 0 4px 10px rgba(79, 142, 123, 0.22);
+    }
 
     .btn-soft {
       background: #FFF0F3;
@@ -195,8 +251,9 @@
     .btn-del {
       background: transparent;
       border: none;
-      color: #D49AA7;
-      font-size: 1.1rem;
+      color: #C98595;
+      font-size: 1.25rem;
+      font-weight: 700;
       cursor: pointer;
       padding: 4px 6px;
     }
@@ -205,7 +262,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .subtab {
@@ -232,33 +289,39 @@
     }
     .form-row input[type="text"] { flex: 1; min-width: 120px; }
 
-    .floating-total {
+    .floating-banner {
       position: fixed;
-      bottom: 78px;
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 528px;
       background: var(--pink-dark);
       color: #fff;
-      border-radius: 999px;
-      padding: 12px 20px;
+      border-radius: 18px;
+      padding: 11px 16px;
       display: none;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
+      font-size: 0.95rem;
       box-shadow: 0 8px 20px rgba(226, 125, 149, 0.35);
       z-index: 25;
     }
-    .floating-total.show { display: flex; }
+    .floating-banner.show { display: flex; }
+
+    .floating-banner.var-banner {
+      background: #6E4F46;
+      box-shadow: 0 8px 20px rgba(110, 79, 70, 0.3);
+    }
 
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 68px;
+      height: 66px;
       background: #fff;
       border-top: 2px solid var(--border);
       display: grid;
@@ -273,36 +336,89 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       font-family: 'Quicksand', sans-serif;
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--brown-soft);
       cursor: pointer;
     }
-    .nav-btn span.ico { font-size: 1.25rem; }
     .nav-btn.active { color: var(--pink-dark); }
+
+    .tag-add {
+      font-size: 0.72rem;
+      background: #FFF0F3;
+      color: var(--pink-dark);
+      border: 1px solid var(--pink);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--brown);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">🌸 TinyLife</div>
+  <div class="brand">
+    <!-- Ícone Pixel Casinha -->
+    <svg class="pixel-svg" width="22" height="22" viewBox="0 0 16 16" fill="none">
+      <rect x="7" y="1" width="2" height="1" fill="#E27D95"/>
+      <rect x="5" y="2" width="6" height="1" fill="#E27D95"/>
+      <rect x="3" y="3" width="10" height="1" fill="#E27D95"/>
+      <rect x="2" y="4" width="12" height="1" fill="#F4A7B9"/>
+      <rect x="3" y="5" width="10" height="8" fill="#FFFDF8"/>
+      <rect x="3" y="5" width="1" height="8" fill="#6E4F46"/>
+      <rect x="12" y="5" width="1" height="8" fill="#6E4F46"/>
+      <rect x="3" y="13" width="10" height="1" fill="#6E4F46"/>
+      <rect x="7" y="9" width="2" height="4" fill="#F4A7B9"/>
+    </svg>
+    <span>TinyLife</span>
+  </div>
   <div id="syncBadge" class="sync-badge">Conectando...</div>
 </header>
 
+<div id="toast" class="toast">Salvo!</div>
+
 <main>
-  <!-- Mascote dinâmico -->
+  <!-- Mascote Pixel Art Grande -->
   <div class="mascot-card">
-    <div id="mascotEmoji" class="mascot-emoji mascot-happy">🐱</div>
-    <div id="mascotText" class="mascot-text">Oi! Tudo prontinho na sua Pequena Vida.</div>
+    <div id="mascotBox" class="mascot-box mascot-happy"></div>
+    <div>
+      <div id="mascotTitle" class="mascot-title">Miau • Tranquilo</div>
+      <div id="mascotText" class="mascot-text">Tudo certinho na sua Pequena Vida.</div>
+    </div>
+  </div>
+
+  <!-- Seletor Mês / Ano -->
+  <div class="period-bar">
+    <button class="btn btn-soft" style="width:auto; padding:6px 12px;" onclick="shiftPeriod(-1)">‹</button>
+    <select id="periodSelect" onchange="changePeriod(this.value)"></select>
+    <button class="btn btn-soft" style="width:auto; padding:6px 12px;" onclick="shiftPeriod(1)">›</button>
   </div>
 
   <!-- TELA 1: Gastos Fixos -->
   <section id="screen-fixos" class="screen active">
     <div class="card">
       <div class="summary-row">
-        <span>Total Previsto</span>
+        <span>Total Previsto (<span id="fixosPeriodLabel"></span>)</span>
         <span id="fixosPrevisto">R$ 0,00</span>
       </div>
       <div class="summary-row" style="color: var(--mint-dark);">
@@ -316,9 +432,12 @@
       <div id="fixosList"></div>
       <div class="form-row">
         <input id="newFixoNome" type="text" placeholder="Novo gasto fixo" />
-        <input id="newFixoValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+        <input id="newFixoValor" type="number" step="any" inputmode="decimal" class="price-input" placeholder="0,00" />
       </div>
-      <button class="btn" style="margin-top:8px;" onclick="addFixo()">+ Novo Gasto Fixo</button>
+      <div class="form-row">
+        <button class="btn btn-soft" style="flex:1;" onclick="addFixo()">+ Adicionar Linha</button>
+        <button class="btn btn-mint" style="flex:1;" onclick="saveFixosManual()">Salvar Fixos</button>
+      </div>
     </div>
   </section>
 
@@ -338,9 +457,9 @@
       <div id="varList"></div>
       <div class="form-row">
         <input id="newVarDesc" type="text" placeholder="Descrição do gasto" />
-        <input id="newVarValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+        <input id="newVarValor" type="number" step="any" inputmode="decimal" class="price-input" placeholder="0,00" />
       </div>
-      <button class="btn" style="margin-top:8px;" onclick="addVar()">+ Inserir Gasto</button>
+      <button class="btn" style="margin-top:10px;" onclick="addVar()">+ Inserir Gasto</button>
     </div>
   </section>
 
@@ -363,14 +482,28 @@
 
   <!-- TELA 6: Lista de Compras (Mercado) -->
   <section id="screen-mercado" class="screen">
-    <div class="card" style="padding-bottom:8px;">
+    <div class="card">
       <h2>Lista de Compras (Mercado)</h2>
+
+      <!-- Adição rápida: Adicional 1, 2, 3... -->
+      <div style="background:#FFF5F7; border:1.5px dashed var(--pink); border-radius:14px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--pink-dark); margin-bottom:6px;">
+          Atalho rápido na correria (vira Adicional 1, 2, 3...)
+        </div>
+        <div class="form-row" style="margin-top:0;">
+          <input id="quickAddValor" type="number" step="any" inputmode="decimal" class="price-input" style="flex:1;" placeholder="Valor (ex: 27 ou 330)" />
+          <button class="btn btn-mint" style="width:auto; padding:9px 14px;" onclick="addQuickAdicional()">+ Adicional</button>
+        </div>
+      </div>
+
       <div id="mercadoList"></div>
+
       <div class="form-row" style="margin-bottom:10px;">
-        <input id="newMercadoItem" type="text" placeholder="Adicionar outro item..." />
+        <input id="newMercadoItem" type="text" placeholder="Nome do produto..." />
+        <input id="newMercadoValor" type="number" step="any" inputmode="decimal" class="price-input" placeholder="Valor" />
         <button class="btn" style="width:auto;" onclick="addMercado()">+ Add</button>
       </div>
-      <button class="btn btn-soft" onclick="resetMercadoChecks()">Desmarcar tudo</button>
+      <button class="btn btn-soft" onclick="resetMercadoChecks()">Limpar / Desmarcar tudo</button>
     </div>
   </section>
 
@@ -381,7 +514,7 @@
       <div id="desejosList"></div>
       <div class="form-row">
         <input id="newDesejoNome" type="text" placeholder="O que você deseja?" />
-        <input id="newDesejoValor" type="number" step="0.01" class="price-input" placeholder="R$" />
+        <input id="newDesejoValor" type="number" step="any" inputmode="decimal" class="price-input" placeholder="0,00" />
       </div>
       <div class="form-row">
         <select id="newDesejoPrio" style="flex:1;">
@@ -395,19 +528,57 @@
   </section>
 </main>
 
-<!-- Botão Flutuante do Mercado -->
-<div id="floatingMercado" class="floating-total">
-  <span>🛒 Total no Carrinho</span>
-  <span id="mercadoTotal">R$ 0,00</span>
+<!-- Banner Flutuante Mercado -->
+<div id="floatingMercado" class="floating-banner">
+  <span>Total no Carrinho</span>
+  <strong id="mercadoTotal">R$ 0,00</strong>
 </div>
 
-<!-- Navegação inferior -->
+<!-- Banner Flutuante Variáveis (fica visível ao trocar Comida / Saúde / Extras) -->
+<div id="floatingVariaveis" class="floating-banner var-banner">
+  <div>
+    <div style="font-size:0.72rem; opacity:0.85;">Total Variáveis do Mês</div>
+    <strong id="varMesTotal">R$ 0,00</strong>
+  </div>
+  <div style="text-align:right; font-size:0.78rem;" id="varBreakdown">C: R$0 • S: R$0 • E: R$0</div>
+</div>
+
+<!-- Navegação Inferior com Ícones Pixel Art -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" data-screen="fixos" onclick="goScreen('fixos')"><span class="ico">🏠</span>Fixos</button>
-  <button class="nav-btn" data-screen="variaveis" onclick="goScreen('variaveis')"><span class="ico">💸</span>Variáveis</button>
-  <button class="nav-btn" data-screen="grafico" onclick="goScreen('grafico')"><span class="ico">📊</span>Gráfico</button>
-  <button class="nav-btn" data-screen="mercado" onclick="goScreen('mercado')"><span class="ico">🛒</span>Mercado</button>
-  <button class="nav-btn" data-screen="desejos" onclick="goScreen('desejos')"><span class="ico">💖</span>Desejos</button>
+  <button class="nav-btn active" data-screen="fixos" onclick="goScreen('fixos')">
+    <svg class="pixel-svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+      <rect x="7" y="1" width="2" height="2"/><rect x="5" y="3" width="6" height="2"/><rect x="3" y="5" width="10" height="2"/>
+      <rect x="4" y="7" width="8" height="7"/><rect x="7" y="10" width="2" height="4" fill="#FFF"/>
+    </svg>
+    Fixos
+  </button>
+  <button class="nav-btn" data-screen="variaveis" onclick="goScreen('variaveis')">
+    <svg class="pixel-svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+      <rect x="2" y="3" width="12" height="2"/><rect x="10" y="1" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/>
+      <rect x="2" y="11" width="12" height="2"/><rect x="4" y="9" width="2" height="2"/><rect x="4" y="13" width="2" height="2"/>
+    </svg>
+    Variáveis
+  </button>
+  <button class="nav-btn" data-screen="grafico" onclick="goScreen('grafico')">
+    <svg class="pixel-svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+      <rect x="2" y="9" width="3" height="5"/><rect x="7" y="4" width="3" height="10"/><rect x="12" y="7" width="3" height="7"/>
+    </svg>
+    Gráfico
+  </button>
+  <button class="nav-btn" data-screen="mercado" onclick="goScreen('mercado')">
+    <svg class="pixel-svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+      <rect x="1" y="2" width="3" height="2"/><rect x="4" y="5" width="10" height="2"/><rect x="5" y="7" width="8" height="4"/>
+      <rect x="5" y="12" width="2" height="2"/><rect x="11" y="12" width="2" height="2"/>
+    </svg>
+    Mercado
+  </button>
+  <button class="nav-btn" data-screen="desejos" onclick="goScreen('desejos')">
+    <svg class="pixel-svg" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+      <rect x="2" y="3" width="4" height="3"/><rect x="10" y="3" width="4" height="3"/><rect x="1" y="5" width="14" height="4"/>
+      <rect x="3" y="9" width="10" height="3"/><rect x="5" y="12" width="6" height="2"/><rect x="7" y="14" width="2" height="1"/>
+    </svg>
+    Desejos
+  </button>
 </nav>
 
 <script type="module">
@@ -427,219 +598,352 @@
   const db = getFirestore(app);
   const stateRef = doc(db, "tinylife", "dados");
 
+  const baseFixos = () => ([
+    { id: 1, nome: "Casa", valor: 1350, pago: false },
+    { id: 2, nome: "Luz", valor: 200, pago: false },
+    { id: 3, nome: "Água", valor: 75, pago: false },
+    { id: 4, nome: "Internet", valor: 100, pago: false },
+    { id: 5, nome: "Celular", valor: 50, pago: false },
+    { id: 6, nome: "Gasolina", valor: 250, pago: false },
+    { id: 7, nome: "Spotify", valor: 22, pago: false },
+    { id: 8, nome: "Mercado Livre", valor: 20, pago: false },
+    { id: 9, nome: "Leiturinha", valor: 27, pago: false },
+    { id: 10, nome: "Google", valor: 10, pago: false }
+  ]);
+
   const defaultState = {
-    fixos: [
-      { id: 1, nome: "Casa", valor: 1350, pago: false },
-      { id: 2, nome: "Luz", valor: 200, pago: false },
-      { id: 3, nome: "Água", valor: 75, pago: false },
-      { id: 4, nome: "Internet", valor: 100, pago: false },
-      { id: 5, nome: "Celular", valor: 50, pago: false },
-      { id: 6, nome: "Gasolina", valor: 250, pago: false },
-      { id: 7, nome: "Spotify", valor: 22, pago: false },
-      { id: 8, nome: "Mercado Livre", valor: 20, pago: false },
-      { id: 9, nome: "Leiturinha", valor: 27, pago: false },
-      { id: 10, nome: "Google", valor: 10, pago: false }
-    ],
-    variaveis: {
-      comida: [],
-      saude: [],
-      extras: []
+    fixosPorMes: {
+      "2027-01": baseFixos()
+    },
+    variaveisPorMes: {
+      "2027-01": { comida: [], saude: [], extras: [] }
     },
     mercado: [
-      { id: 1, nome: "Café", valor: 0, ok: false },
-      { id: 2, nome: "Sabão", valor: 0, ok: false },
-      { id: 3, nome: "Sal", valor: 0, ok: false },
-      { id: 4, nome: "Arroz", valor: 0, ok: false },
-      { id: 5, nome: "Feijão", valor: 0, ok: false },
-      { id: 6, nome: "Leite", valor: 0, ok: false },
-      { id: 7, nome: "Óleo", valor: 0, ok: false },
-      { id: 8, nome: "Açúcar", valor: 0, ok: false },
-      { id: 9, nome: "Detergente", valor: 0, ok: false },
-      { id: 10, nome: "Papel higiênico", valor: 0, ok: false }
+      { id: 1, nome: "Café", valor: 0, ok: false, isAdicional: false },
+      { id: 2, nome: "Sabão", valor: 0, ok: false, isAdicional: false },
+      { id: 3, nome: "Sal", valor: 0, ok: false, isAdicional: false },
+      { id: 4, nome: "Arroz", valor: 0, ok: false, isAdicional: false },
+      { id: 5, nome: "Feijão", valor: 0, ok: false, isAdicional: false },
+      { id: 6, nome: "Leite", valor: 0, ok: false, isAdicional: false },
+      { id: 7, nome: "Óleo", valor: 0, ok: false, isAdicional: false },
+      { id: 8, nome: "Açúcar", valor: 0, ok: false, isAdicional: false },
+      { id: 9, nome: "Detergente", valor: 0, ok: false, isAdicional: false },
+      { id: 10, nome: "Papel higiênico", valor: 0, ok: false, isAdicional: false }
     ],
     desejos: [
       { id: 1, nome: "Plantinha nova", valor: 55, prio: "Média", comprado: false }
-    ]
+    ],
+    adicionalCounter: 0
   };
 
   let state = structuredClone(defaultState);
-  let activeScreen = 'fixos';
-  let activeVarCat = 'comida';
-  let chartType = 'bar';
+  let currentPeriod = "2027-01";
+  let activeScreen = "fixos";
+  let activeVarCat = "comida";
+  let chartType = "bar";
   let chartInstance = null;
+  let mercadoSaveTimer = null;
 
-  const badge = document.getElementById('syncBadge');
+  const badge = document.getElementById("syncBadge");
+
+  function buildPeriodOptions() {
+    const sel = document.getElementById("periodSelect");
+    const names = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const periods = [];
+    for (let y = 2026; y <= 2029; y++) {
+      for (let m = 1; m <= 12; m++) {
+        const key = `${y}-${String(m).padStart(2, "0")}`;
+        periods.push({ key, label: `${names[m - 1]}/${y}` });
+      }
+    }
+    sel.innerHTML = periods.map(p => `<option value="${p.key}">${p.label}</option>`).join("");
+    sel.value = currentPeriod;
+  }
+
+  function ensurePeriodData(period) {
+    state.fixosPorMes = state.fixosPorMes || {};
+    state.variaveisPorMes = state.variaveisPorMes || {};
+    if (!state.fixosPorMes[period]) {
+      // Copia os fixos do mês anterior se existir, senão usa o padrão
+      const prevKeys = Object.keys(state.fixosPorMes).sort();
+      const source = prevKeys.length ? state.fixosPorMes[prevKeys[prevKeys.length - 1]] : baseFixos();
+      state.fixosPorMes[period] = source.map(i => ({ ...i, pago: false }));
+    }
+    if (!state.variaveisPorMes[period]) {
+      state.variaveisPorMes[period] = { comida: [], saude: [], extras: [] };
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(() => t.classList.remove("show"), 1800);
+  }
 
   onSnapshot(stateRef, (snap) => {
     if (snap.exists()) {
-      state = snap.data();
+      const remote = snap.data();
+      // Migração suave caso venha da versão antiga
+      if (remote.fixos && !remote.fixosPorMes) {
+        remote.fixosPorMes = { [currentPeriod]: remote.fixos };
+      }
+      if (remote.variaveis && !remote.variaveisPorMes) {
+        remote.variaveisPorMes = { [currentPeriod]: remote.variaveis };
+      }
+      state = { ...structuredClone(defaultState), ...remote };
     } else {
       setDoc(stateRef, defaultState);
     }
+    ensurePeriodData(currentPeriod);
     badge.textContent = "Nuvem OK";
-    badge.classList.add('online');
+    badge.classList.add("online");
     renderAll();
   }, (err) => {
     console.error("Erro Firestore:", err);
     badge.textContent = "Offline";
-    badge.classList.remove('online');
+    badge.classList.remove("online");
   });
 
-  async function saveState() {
+  async function saveState(msg = "Salvo!") {
+    ensurePeriodData(currentPeriod);
     renderAll();
     try {
       await setDoc(stateRef, state);
       badge.textContent = "Salvo ✓";
-      badge.classList.add('online');
+      badge.classList.add("online");
+      showToast(msg);
     } catch (e) {
       console.error(e);
       badge.textContent = "Erro ao salvar";
-      badge.classList.remove('online');
+      badge.classList.remove("online");
     }
   }
 
-  const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmt = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const parseMoney = (v) => {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    const clean = String(v || "").replace(",", ".").trim();
+    const n = parseFloat(clean);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  window.changePeriod = (val) => {
+    currentPeriod = val;
+    ensurePeriodData(currentPeriod);
+    renderAll();
+  };
+
+  window.shiftPeriod = (delta) => {
+    const [y, m] = currentPeriod.split("-").map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    currentPeriod = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("periodSelect").value = currentPeriod;
+    ensurePeriodData(currentPeriod);
+    renderAll();
+  };
 
   window.goScreen = (screen) => {
     activeScreen = screen;
-    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-    document.getElementById(`screen-${screen}`).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === screen));
-    document.getElementById('floatingMercado').classList.toggle('show', screen === 'mercado');
-    if (screen === 'grafico') renderChart();
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    document.getElementById(`screen-${screen}`).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === screen));
+    document.getElementById("floatingMercado").classList.toggle("show", screen === "mercado");
+    document.getElementById("floatingVariaveis").classList.toggle("show", screen === "variaveis");
+    if (screen === "grafico") renderChart();
     updateMascot();
   };
 
   window.setVarCat = (cat) => {
     activeVarCat = cat;
-    document.querySelectorAll('#screen-variaveis .subtab').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    document.querySelectorAll("#screen-variaveis .subtab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
     renderVariaveis();
   };
 
   window.setChartType = (type) => {
     chartType = type;
-    document.getElementById('btnBar').classList.toggle('active', type === 'bar');
-    document.getElementById('btnPie').classList.toggle('active', type === 'doughnut');
+    document.getElementById("btnBar").classList.toggle("active", type === "bar");
+    document.getElementById("btnPie").classList.toggle("active", type === "doughnut");
     renderChart();
   };
 
+  /* ---- FIXOS ---- */
   window.addFixo = () => {
-    const nome = document.getElementById('newFixoNome').value.trim();
-    const valor = parseFloat(document.getElementById('newFixoValor').value) || 0;
+    const nome = document.getElementById("newFixoNome").value.trim();
+    const valor = parseMoney(document.getElementById("newFixoValor").value);
     if (!nome) return;
-    state.fixos.push({ id: Date.now(), nome, valor, pago: false });
-    document.getElementById('newFixoNome').value = '';
-    document.getElementById('newFixoValor').value = '';
-    saveState();
+    ensurePeriodData(currentPeriod);
+    state.fixosPorMes[currentPeriod].push({ id: Date.now(), nome, valor, pago: false });
+    document.getElementById("newFixoNome").value = "";
+    document.getElementById("newFixoValor").value = "";
+    saveState("Fixo adicionado!");
   };
 
   window.toggleFixo = (id) => {
-    const item = state.fixos.find(i => i.id === id);
-    if (item) { item.pago = !item.pago; saveState(); }
+    const list = state.fixosPorMes[currentPeriod];
+    const item = list.find(i => i.id === id);
+    if (item) { item.pago = !item.pago; saveState("Status atualizado!"); }
   };
 
   window.editFixoVal = (id, val) => {
-    const item = state.fixos.find(i => i.id === id);
-    if (item) { item.valor = parseFloat(val) || 0; saveState(); }
+    const list = state.fixosPorMes[currentPeriod];
+    const item = list.find(i => i.id === id);
+    if (item) item.valor = parseMoney(val);
+  };
+
+  window.saveFixosManual = () => {
+    saveState("Fixos salvos no mês!");
   };
 
   window.delFixo = (id) => {
-    state.fixos = state.fixos.filter(i => i.id !== id);
-    saveState();
+    state.fixosPorMes[currentPeriod] = state.fixosPorMes[currentPeriod].filter(i => i.id !== id);
+    saveState("Fixo removido!");
   };
 
+  /* ---- VARIÁVEIS ---- */
   window.addVar = () => {
-    const desc = document.getElementById('newVarDesc').value.trim();
-    const valor = parseFloat(document.getElementById('newVarValor').value) || 0;
+    const desc = document.getElementById("newVarDesc").value.trim();
+    const valor = parseMoney(document.getElementById("newVarValor").value);
     if (!desc || !valor) return;
-    state.variaveis[activeVarCat].unshift({ id: Date.now(), desc, valor, data: new Date().toLocaleDateString('pt-BR') });
-    document.getElementById('newVarDesc').value = '';
-    document.getElementById('newVarValor').value = '';
-    saveState();
+    ensurePeriodData(currentPeriod);
+    state.variaveisPorMes[currentPeriod][activeVarCat].unshift({
+      id: Date.now(), desc, valor, data: new Date().toLocaleDateString("pt-BR")
+    });
+    document.getElementById("newVarDesc").value = "";
+    document.getElementById("newVarValor").value = "";
+    saveState("Gasto lançado!");
   };
 
   window.delVar = (id) => {
-    state.variaveis[activeVarCat] = state.variaveis[activeVarCat].filter(i => i.id !== id);
-    saveState();
+    state.variaveisPorMes[currentPeriod][activeVarCat] =
+      state.variaveisPorMes[currentPeriod][activeVarCat].filter(i => i.id !== id);
+    saveState("Gasto excluído!");
+  };
+
+  /* ---- MERCADO ---- */
+  window.addQuickAdicional = () => {
+    const inp = document.getElementById("quickAddValor");
+    const valor = parseMoney(inp.value);
+    if (!valor) return showToast("Digite um valor!");
+    state.adicionalCounter = (Number(state.adicionalCounter) || 0) + 1;
+    state.mercado.unshift({
+      id: Date.now(),
+      nome: `Adicional ${state.adicionalCounter}`,
+      valor,
+      ok: true,
+      isAdicional: true
+    });
+    inp.value = "";
+    saveState(`Adicional ${state.adicionalCounter} salvo!`);
   };
 
   window.addMercado = () => {
-    const nome = document.getElementById('newMercadoItem').value.trim();
+    const nome = document.getElementById("newMercadoItem").value.trim();
+    const valor = parseMoney(document.getElementById("newMercadoValor").value);
     if (!nome) return;
-    state.mercado.push({ id: Date.now(), nome, valor: 0, ok: false });
-    document.getElementById('newMercadoItem').value = '';
-    saveState();
+    state.mercado.push({ id: Date.now(), nome, valor, ok: valor > 0, isAdicional: false });
+    document.getElementById("newMercadoItem").value = "";
+    document.getElementById("newMercadoValor").value = "";
+    saveState("Item adicionado!");
   };
 
   window.toggleMercado = (id) => {
     const item = state.mercado.find(i => i.id === id);
-    if (item) { item.ok = !item.ok; saveState(); }
+    if (item) { item.ok = !item.ok; saveState("Carrinho atualizado!"); }
   };
 
   window.editMercadoVal = (id, val) => {
     const item = state.mercado.find(i => i.id === id);
-    if (item) { item.valor = parseFloat(val) || 0; saveState(); }
+    if (!item) return;
+    item.valor = parseMoney(val);
+    if (item.valor > 0) item.ok = true;
+    // Atualiza totais na hora sem destruir o input que está sendo digitado
+    updateMercadoTotalsOnly();
+    updateMascot();
+    clearTimeout(mercadoSaveTimer);
+    mercadoSaveTimer = setTimeout(() => {
+      setDoc(stateRef, state).then(() => {
+        badge.textContent = "Salvo ✓";
+        badge.classList.add("online");
+      });
+    }, 600);
   };
 
   window.resetMercadoChecks = () => {
     state.mercado.forEach(i => { i.ok = false; i.valor = 0; });
-    saveState();
+    saveState("Carrinho limpo!");
   };
 
   window.delMercado = (id) => {
     state.mercado = state.mercado.filter(i => i.id !== id);
-    saveState();
+    saveState("Item removido!");
   };
 
+  /* ---- DESEJOS ---- */
   window.addDesejo = () => {
-    const nome = document.getElementById('newDesejoNome').value.trim();
-    const valor = parseFloat(document.getElementById('newDesejoValor').value) || 0;
-    const prio = document.getElementById('newDesejoPrio').value;
+    const nome = document.getElementById("newDesejoNome").value.trim();
+    const valor = parseMoney(document.getElementById("newDesejoValor").value);
+    const prio = document.getElementById("newDesejoPrio").value;
     if (!nome) return;
     state.desejos.push({ id: Date.now(), nome, valor, prio, comprado: false });
-    document.getElementById('newDesejoNome').value = '';
-    document.getElementById('newDesejoValor').value = '';
-    saveState();
+    document.getElementById("newDesejoNome").value = "";
+    document.getElementById("newDesejoValor").value = "";
+    saveState("Desejo salvo!");
   };
 
   window.toggleDesejo = (id) => {
     const item = state.desejos.find(i => i.id === id);
-    if (item) { item.comprado = !item.comprado; saveState(); }
+    if (item) { item.comprado = !item.comprado; saveState("Atualizado!"); }
   };
 
   window.delDesejo = (id) => {
     state.desejos = state.desejos.filter(i => i.id !== id);
-    saveState();
+    saveState("Removido!");
   };
 
+  /* ---- RENDERS ---- */
   function renderFixos() {
-    const list = document.getElementById('fixosList');
+    ensurePeriodData(currentPeriod);
+    document.getElementById("fixosPeriodLabel").textContent = currentPeriod;
+    const items = state.fixosPorMes[currentPeriod];
     let prev = 0, pago = 0;
-    list.innerHTML = state.fixos.map(i => {
+    document.getElementById("fixosList").innerHTML = items.map(i => {
       prev += Number(i.valor) || 0;
       if (i.pago) pago += Number(i.valor) || 0;
       return `
         <div class="list-item">
           <div class="item-left">
-            <input type="checkbox" ${i.pago ? 'checked' : ''} onchange="toggleFixo(${i.id})" />
-            <span style="${i.pago ? 'text-decoration:line-through;opacity:0.6;' : ''}">${i.nome}</span>
+            <input type="checkbox" ${i.pago ? "checked" : ""} onchange="toggleFixo(${i.id})" />
+            <span style="${i.pago ? "text-decoration:line-through;opacity:0.6;" : ""}">${i.nome}</span>
           </div>
-          <input type="number" step="0.01" class="price-input" value="${i.valor}" onchange="editFixoVal(${i.id}, this.value)" />
+          <input type="number" step="any" inputmode="decimal" class="price-input" value="${i.valor}" onchange="editFixoVal(${i.id}, this.value)" />
           <button class="btn-del" onclick="delFixo(${i.id})">×</button>
         </div>
       `;
-    }).join('');
-    document.getElementById('fixosPrevisto').textContent = fmt(prev);
-    document.getElementById('fixosPago').textContent = fmt(pago);
+    }).join("");
+    document.getElementById("fixosPrevisto").textContent = fmt(prev);
+    document.getElementById("fixosPago").textContent = fmt(pago);
+  }
+
+  function getVarMonthTotals() {
+    ensurePeriodData(currentPeriod);
+    const v = state.variaveisPorMes[currentPeriod];
+    const comida = (v.comida || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const saude = (v.saude || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const extras = (v.extras || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    return { comida, saude, extras, total: comida + saude + extras };
   }
 
   function renderVariaveis() {
-    const titles = { comida: 'Comida', saude: 'Saúde', extras: 'Extras' };
-    document.getElementById('varCatTitle').textContent = titles[activeVarCat];
-    const items = state.variaveis[activeVarCat] || [];
-    const total = items.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-    document.getElementById('varCatTotal').textContent = fmt(total);
-    document.getElementById('varList').innerHTML = items.length ? items.map(i => `
+    ensurePeriodData(currentPeriod);
+    const titles = { comida: "Comida", saude: "Saúde", extras: "Extras" };
+    const items = state.variaveisPorMes[currentPeriod][activeVarCat] || [];
+    const catTotal = items.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    document.getElementById("varCatTitle").textContent = `${titles[activeVarCat]} (${currentPeriod})`;
+    document.getElementById("varCatTotal").textContent = fmt(catTotal);
+
+    document.getElementById("varList").innerHTML = items.length ? items.map(i => `
       <div class="list-item">
         <div class="item-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
           <span>${i.desc}</span>
@@ -648,98 +952,152 @@
         <strong>${fmt(i.valor)}</strong>
         <button class="btn-del" onclick="delVar(${i.id})">×</button>
       </div>
-    `).join('') : '<p style="color:var(--brown-soft); font-size:0.9rem; padding:10px 0;">Nenhum gasto lançado ainda.</p>';
+    `).join("") : '<p style="color:var(--brown-soft); font-size:0.9rem; padding:10px 0;">Nenhum gasto lançado neste mês.</p>';
+
+    const vt = getVarMonthTotals();
+    document.getElementById("varMesTotal").textContent = fmt(vt.total);
+    document.getElementById("varBreakdown").textContent =
+      `C: ${fmt(vt.comida)} • S: ${fmt(vt.saude)} • E: ${fmt(vt.extras)}`;
+  }
+
+  function updateMercadoTotalsOnly() {
+    const total = state.mercado.reduce((s, i) => {
+      if (i.ok || Number(i.valor) > 0) return s + (Number(i.valor) || 0);
+      return s;
+    }, 0);
+    document.getElementById("mercadoTotal").textContent = fmt(total);
   }
 
   function renderMercado() {
-    let total = 0;
-    document.getElementById('mercadoList').innerHTML = state.mercado.map(i => {
-      if (i.ok || Number(i.valor) > 0) total += Number(i.valor) || 0;
-      return `
-        <div class="list-item">
-          <div class="item-left">
-            <input type="checkbox" ${i.ok ? 'checked' : ''} onchange="toggleMercado(${i.id})" />
-            <span style="${i.ok ? 'text-decoration:line-through;opacity:0.65;' : ''}">${i.nome}</span>
-          </div>
-          <input type="number" step="0.01" class="price-input" placeholder="R$" value="${i.valor || ''}" oninput="editMercadoVal(${i.id}, this.value)" />
-          <button class="btn-del" onclick="delMercado(${i.id})">×</button>
+    document.getElementById("mercadoList").innerHTML = state.mercado.map(i => `
+      <div class="list-item">
+        <div class="item-left">
+          <input type="checkbox" ${i.ok ? "checked" : ""} onchange="toggleMercado(${i.id})" />
+          <span style="${i.ok ? "text-decoration:line-through;opacity:0.72;" : ""}">${i.nome}</span>
+          ${i.isAdicional ? '<span class="tag-add">extra</span>' : ""}
         </div>
-      `;
-    }).join('');
-    document.getElementById('mercadoTotal').textContent = fmt(total);
+        <input type="number" step="any" inputmode="decimal" class="price-input" placeholder="0,00"
+          value="${i.valor ? i.valor : ""}" oninput="editMercadoVal(${i.id}, this.value)" />
+        <button class="btn-del" onclick="delMercado(${i.id})">×</button>
+      </div>
+    `).join("");
+    updateMercadoTotalsOnly();
   }
 
   function renderDesejos() {
-    document.getElementById('desejosList').innerHTML = state.desejos.map(i => `
+    document.getElementById("desejosList").innerHTML = state.desejos.map(i => `
       <div class="list-item">
         <div class="item-left">
-          <input type="checkbox" ${i.comprado ? 'checked' : ''} onchange="toggleDesejo(${i.id})" />
+          <input type="checkbox" ${i.comprado ? "checked" : ""} onchange="toggleDesejo(${i.id})" />
           <div>
-            <div style="${i.comprado ? 'text-decoration:line-through;opacity:0.6;' : ''}">${i.nome}</div>
+            <div style="${i.comprado ? "text-decoration:line-through;opacity:0.6;" : ""}">${i.nome}</div>
             <small style="color:var(--pink-dark); font-size:0.75rem;">${i.prio} • ${fmt(i.valor)}</small>
           </div>
         </div>
         <button class="btn-del" onclick="delDesejo(${i.id})">×</button>
       </div>
-    `).join('');
+    `).join("");
   }
 
   function renderChart() {
-    const tFixos = state.fixos.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-    const tComida = (state.variaveis.comida || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
-    const tSaude = (state.variaveis.saude || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
-    const tExtras = (state.variaveis.extras || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    ensurePeriodData(currentPeriod);
+    const tFixos = state.fixosPorMes[currentPeriod].reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const vt = getVarMonthTotals();
 
-    const ctx = document.getElementById('gastosChart').getContext('2d');
+    const ctx = document.getElementById("gastosChart").getContext("2d");
     if (chartInstance) chartInstance.destroy();
     chartInstance = new Chart(ctx, {
       type: chartType,
       data: {
-        labels: ['Fixos', 'Comida', 'Saúde', 'Extras'],
+        labels: ["Fixos", "Comida", "Saúde", "Extras"],
         datasets: [{
-          data: [tFixos, tComida, tSaude, tExtras],
-          backgroundColor: ['#F4A7B9', '#B8E0D2', '#F8D49D', '#C5B4E3'],
+          data: [tFixos, vt.comida, vt.saude, vt.extras],
+          backgroundColor: ["#F4A7B9", "#B8E0D2", "#F8D49D", "#C5B4E3"],
           borderWidth: 2,
-          borderColor: '#FFFFFF'
+          borderColor: "#FFFFFF"
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: chartType === 'doughnut' } }
+        plugins: { legend: { display: chartType === "doughnut" } }
       }
     });
 
-    const total = tFixos + tComida + tSaude + tExtras;
-    document.getElementById('chartLegend').innerHTML = `
+    const total = tFixos + vt.total;
+    document.getElementById("chartLegend").innerHTML = `
       <div class="summary-row"><span>Fixos</span><span>${fmt(tFixos)}</span></div>
-      <div class="summary-row"><span>Comida</span><span>${fmt(tComida)}</span></div>
-      <div class="summary-row"><span>Saúde</span><span>${fmt(tSaude)}</span></div>
-      <div class="summary-row"><span>Extras</span><span>${fmt(tExtras)}</span></div>
-      <div class="summary-row" style="border-top:1px dashed var(--border); padding-top:6px; margin-top:6px; color:var(--pink-dark);"><span>Total Geral</span><span>${fmt(total)}</span></div>
+      <div class="summary-row"><span>Comida</span><span>${fmt(vt.comida)}</span></div>
+      <div class="summary-row"><span>Saúde</span><span>${fmt(vt.saude)}</span></div>
+      <div class="summary-row"><span>Extras</span><span>${fmt(vt.extras)}</span></div>
+      <div class="summary-row" style="border-top:1px dashed var(--border); padding-top:6px; margin-top:6px; color:var(--pink-dark);"><span>Total Geral (${currentPeriod})</span><span>${fmt(total)}</span></div>
+    `;
+  }
+
+  function pixelCatSVG(mood) {
+    // Gatinho fofinho em pixel art (16x16) sem emojis
+    const eyeColor = mood === "alert" ? "#E27D95" : "#6E4F46";
+    const mouth = mood === "alert"
+      ? `<rect x="7" y="10" width="2" height="2" fill="#E27D95"/>`
+      : `<rect x="6" y="10" width="1" height="1" fill="#6E4F46"/><rect x="7" y="11" width="2" height="1" fill="#6E4F46"/><rect x="9" y="10" width="1" height="1" fill="#6E4F46"/>`;
+    const sweat = mood === "alert"
+      ? `<rect x="13" y="2" width="1" height="2" fill="#7CC6FE"/><rect x="14" y="4" width="1" height="2" fill="#7CC6FE"/>`
+      : `<rect x="12" y="1" width="1" height="1" fill="#F4A7B9"/><rect x="14" y="2" width="1" height="1" fill="#F4A7B9"/>`;
+
+    return `
+      <svg class="pixel-svg" width="66" height="66" viewBox="0 0 16 16" fill="none">
+        ${sweat}
+        <!-- Orelhas -->
+        <rect x="2" y="3" width="2" height="2" fill="#F4A7B9"/><rect x="3" y="4" width="2" height="2" fill="#FFFDF8"/>
+        <rect x="12" y="3" width="2" height="2" fill="#F4A7B9"/><rect x="11" y="4" width="2" height="2" fill="#FFFDF8"/>
+        <!-- Cabeça -->
+        <rect x="2" y="5" width="12" height="7" fill="#FFFDF8"/>
+        <rect x="2" y="5" width="12" height="1" fill="#6E4F46"/>
+        <rect x="2" y="12" width="12" height="1" fill="#6E4F46"/>
+        <rect x="2" y="5" width="1" height="8" fill="#6E4F46"/>
+        <rect x="13" y="5" width="1" height="8" fill="#6E4F46"/>
+        <!-- Bochechas -->
+        <rect x="3" y="9" width="2" height="1" fill="#F4A7B9"/>
+        <rect x="11" y="9" width="2" height="1" fill="#F4A7B9"/>
+        <!-- Olhos -->
+        <rect x="4" y="7" width="2" height="2" fill="${eyeColor}"/>
+        <rect x="10" y="7" width="2" height="2" fill="${eyeColor}"/>
+        <!-- Boca -->
+        ${mouth}
+        <!-- Corpinho + Rabinho -->
+        <rect x="4" y="13" width="8" height="2" fill="#FFFDF8"/>
+        <rect x="12" y="13" width="2" height="1" fill="#F4A7B9"/>
+      </svg>
     `;
   }
 
   function updateMascot() {
-    const emoji = document.getElementById('mascotEmoji');
-    const text = document.getElementById('mascotText');
-    const mercadoSum = state.mercado.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-    const totalMes = state.fixos.reduce((s, i) => s + (Number(i.valor) || 0), 0)
-      + Object.values(state.variaveis).flat().reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    ensurePeriodData(currentPeriod);
+    const box = document.getElementById("mascotBox");
+    const title = document.getElementById("mascotTitle");
+    const text = document.getElementById("mascotText");
 
-    emoji.className = 'mascot-emoji';
-    if (activeScreen === 'mercado' && mercadoSum > 300) {
-      emoji.textContent = '🙀';
-      emoji.classList.add('mascot-alert');
-      text.textContent = `O carrinho já passou de R$ 300 (${fmt(mercadoSum)})! Segura aí!`;
+    const mercadoSum = state.mercado.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const tFixos = state.fixosPorMes[currentPeriod].reduce((s, i) => s + (Number(i.valor) || 0), 0);
+    const vt = getVarMonthTotals();
+    const totalMes = tFixos + vt.total;
+
+    box.className = "mascot-box";
+    if (activeScreen === "mercado" && mercadoSum > 300) {
+      box.innerHTML = pixelCatSVG("alert");
+      box.classList.add("mascot-alert");
+      title.textContent = "Miau • Alerta no Carrinho";
+      text.textContent = `O carrinho já bateu ${fmt(mercadoSum)}! Segura aí!`;
     } else if (totalMes > 3500) {
-      emoji.textContent = '😿';
-      emoji.classList.add('mascot-alert');
+      box.innerHTML = pixelCatSVG("alert");
+      box.classList.add("mascot-alert");
+      title.textContent = "Miau • Mês Apertado";
       text.textContent = `Gastos do mês em ${fmt(totalMes)}... cuidado com os extras!`;
     } else {
-      emoji.textContent = '🐱';
-      emoji.classList.add('mascot-happy');
-      text.textContent = 'Tudo sob controle na sua Pequena Vida!';
+      box.innerHTML = pixelCatSVG("happy");
+      box.classList.add("mascot-happy");
+      title.textContent = "Miau • Tranquilo";
+      text.textContent = `Tudo sob controle em ${currentPeriod}!`;
     }
   }
 
@@ -748,9 +1106,13 @@
     renderVariaveis();
     renderMercado();
     renderDesejos();
-    if (activeScreen === 'grafico') renderChart();
+    if (activeScreen === "grafico") renderChart();
     updateMascot();
   }
+
+  buildPeriodOptions();
+  ensurePeriodData(currentPeriod);
+  renderAll();
 </script>
 </body>
 </html>
